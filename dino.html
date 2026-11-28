@@ -1,0 +1,1176 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#17121f">
+  <title>4D Dino Run</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      font-family: "Segoe UI", system-ui, sans-serif;
+      background: #17121f;
+      color: #fff8ed;
+      font-synthesis: none;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      min-width: 320px;
+      min-height: 100vh;
+      margin: 0;
+      display: grid;
+      place-items: center;
+      padding: 24px;
+      background:
+        radial-gradient(ellipse at 50% -20%, #453044 0, transparent 56%),
+        #17121f;
+    }
+
+    button { font: inherit; }
+
+    .game {
+      width: min(1120px, 100%);
+      border: 1px solid #ffffff20;
+      border-radius: 22px;
+      padding: clamp(14px, 2.4vw, 26px);
+      background: linear-gradient(145deg, #251c2c, #1d1824 72%);
+      box-shadow: 0 28px 90px #07050c99, inset 0 1px #ffffff0d;
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 18px;
+      margin: 0 2px 18px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 13px;
+      min-width: 0;
+    }
+
+    .brand-mark {
+      display: grid;
+      width: 44px;
+      height: 44px;
+      flex: 0 0 auto;
+      place-items: center;
+      border: 1px solid #ffbd7244;
+      border-radius: 14px;
+      background: linear-gradient(145deg, #ff9a4c30, #ffca7c12);
+      font-size: 24px;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(18px, 3vw, 25px);
+      letter-spacing: -.04em;
+      line-height: 1.15;
+    }
+
+    .subtitle {
+      margin: 4px 0 0;
+      color: #b8aebd;
+      font-size: 12px;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+    }
+
+    .stats {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .stat {
+      min-width: 96px;
+      padding: 9px 13px;
+      border: 1px solid #ffffff12;
+      border-radius: 12px;
+      background: #ffffff08;
+      text-align: right;
+    }
+
+    .stat-label {
+      display: block;
+      margin-bottom: 2px;
+      color: #b8aebd;
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: .13em;
+      text-transform: uppercase;
+    }
+
+    .stats { flex-wrap: wrap; }
+
+    .energy-stat { min-width: 118px; text-align: left; }
+    .energy-heading { display: flex; justify-content: space-between; gap: 12px; }
+    .energy-track {
+      height: 6px;
+      overflow: hidden;
+      margin-top: 7px;
+      border-radius: 999px;
+      background: #08070d88;
+    }
+
+    .energy-fill {
+      width: 100%;
+      height: 100%;
+      border-radius: inherit;
+      background: linear-gradient(90deg, #72efc7, #d6ff9a);
+      transition: width .12s linear, background .2s ease;
+    }
+
+    .energy-stat.low .energy-fill { background: linear-gradient(90deg, #ff876f, #ffd178); }
+
+    .stat-value { font-size: 17px; font-weight: 750; }
+
+    .stage {
+      position: relative;
+      overflow: hidden;
+      min-height: 340px;
+      height: min(62vh, 570px);
+      border: 1px solid #ffffff24;
+      border-radius: 17px;
+      background: #f59b56;
+      box-shadow: inset 0 0 0 1px #fff3;
+      isolation: isolate;
+    }
+
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    .phase-chip {
+      position: absolute;
+      z-index: 1;
+      top: 16px;
+      left: 16px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 11px;
+      border: 1px solid #ffffff75;
+      border-radius: 999px;
+      background: #5b332b35;
+      color: #fffaf3;
+      font-size: 11px;
+      font-weight: 750;
+      letter-spacing: .1em;
+      text-transform: uppercase;
+      text-shadow: 0 1px 5px #54302070;
+      backdrop-filter: blur(7px);
+    }
+
+    .phase-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #fff6cf;
+      box-shadow: 0 0 12px #fff3b9;
+    }
+
+    .phase-chip.echo .phase-dot {
+      background: #8cfff3;
+      box-shadow: 0 0 12px #72fff2;
+    }
+
+    .overlay {
+      position: absolute;
+      z-index: 2;
+      inset: 0;
+      display: grid;
+      place-items: center;
+      padding: 20px;
+      background: #271b2a57;
+      backdrop-filter: blur(5px);
+    }
+
+    .overlay[hidden] { display: none; }
+
+    .dialog {
+      width: min(430px, 100%);
+      padding: clamp(22px, 5vw, 38px);
+      border: 1px solid #ffffff38;
+      border-radius: 22px;
+      background: linear-gradient(155deg, #302238ed, #211a2bec);
+      box-shadow: 0 20px 70px #17101e77, inset 0 1px #ffffff12;
+      text-align: center;
+    }
+
+    .dialog-kicker {
+      margin: 0 0 10px;
+      color: #ffbd78;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: .2em;
+      text-transform: uppercase;
+    }
+
+    .dialog h2 {
+      margin: 0;
+      font-size: clamp(28px, 6vw, 44px);
+      letter-spacing: -.06em;
+    }
+
+    .dialog-copy {
+      margin: 12px auto 23px;
+      max-width: 330px;
+      color: #d3c7d4;
+      font-size: 14px;
+      line-height: 1.65;
+    }
+
+    .button-row {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .action {
+      min-width: 130px;
+      padding: 12px 17px;
+      border: 1px solid #ffffff26;
+      border-radius: 11px;
+      background: #ffffff0b;
+      color: #fff8ed;
+      cursor: pointer;
+      font-weight: 750;
+      transition: transform .15s ease, filter .15s ease, background .15s ease;
+    }
+
+    .action:hover { transform: translateY(-2px); background: #ffffff16; }
+    .action:focus-visible, .control:focus-visible { outline: 3px solid #ffe4a3; outline-offset: 3px; }
+
+    .action.primary {
+      border-color: #ffd28b;
+      background: linear-gradient(135deg, #ffd08a, #ff9d59);
+      color: #392126;
+      box-shadow: 0 7px 22px #ff9d5938;
+    }
+
+    .action.primary:hover { filter: brightness(1.07); }
+
+    .bottom-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      margin: 15px 2px 0;
+    }
+
+    .control-hints {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px 15px;
+      color: #bcb2c1;
+      font-size: 12px;
+    }
+
+    .hint { display: inline-flex; align-items: center; gap: 6px; }
+
+    kbd {
+      min-width: 22px;
+      padding: 3px 6px;
+      border: 1px solid #ffffff23;
+      border-radius: 6px;
+      background: #ffffff0a;
+      color: #f8e9dc;
+      font: 700 10px "Segoe UI", sans-serif;
+      text-align: center;
+    }
+
+    .controls {
+      display: flex;
+      gap: 7px;
+    }
+
+    .control {
+      padding: 8px 11px;
+      border: 1px solid #ffffff1a;
+      border-radius: 9px;
+      background: #ffffff08;
+      color: #e8dce9;
+      cursor: pointer;
+      font-size: 11px;
+      font-weight: 700;
+      transition: background .15s ease;
+    }
+
+    .control:hover { background: #ffffff16; }
+
+    @media (max-width: 640px) {
+      body { padding: 10px; }
+      .game { border-radius: 16px; }
+      .topbar { align-items: flex-start; }
+      .stats { width: 100%; gap: 6px; }
+      .stat { min-width: 0; flex: 1 1 60px; padding: 7px 8px; }
+      .energy-stat { flex: 1 1 100px; }
+      .stat-value { font-size: 14px; }
+      .stage { min-height: 310px; height: 58vh; }
+      .bottom-bar { align-items: flex-start; flex-direction: column; }
+      .control-hints { gap: 7px 11px; }
+      .controls { align-self: flex-end; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { scroll-behavior: auto !important; }
+    }
+  </style>
+</head>
+<body>
+  <main class="game" aria-label="4D Dino Run game">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">🦖</div>
+        <div>
+          <h1>4D Dino Run</h1>
+          <p class="subtitle">Run between dimensions</p>
+        </div>
+      </div>
+      <div class="stats" aria-live="polite">
+        <div class="stat"><span class="stat-label">Score</span><span class="stat-value" id="score">00000</span></div>
+        <div class="stat"><span class="stat-label">Crystals</span><span class="stat-value" id="crystals">0</span></div>
+        <div class="stat energy-stat" id="energyStat">
+          <div class="energy-heading"><span class="stat-label">Echo energy</span><span class="stat-label" id="energyText">100%</span></div>
+          <div class="energy-track" role="meter" aria-label="Echo energy" aria-valuemin="0" aria-valuemax="100" aria-valuenow="100" id="energyMeter"><div class="energy-fill" id="energyFill"></div></div>
+        </div>
+        <div class="stat"><span class="stat-label">Best</span><span class="stat-value" id="best">00000</span></div>
+      </div>
+    </header>
+
+    <section class="stage" aria-label="Game field">
+      <canvas id="gameCanvas" aria-label="Dinosaur running game"></canvas>
+      <div class="phase-chip" id="phaseChip"><span class="phase-dot"></span><span id="phaseText">Present</span></div>
+      <div class="overlay" id="overlay">
+        <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="dialogTitle">
+          <p class="dialog-kicker" id="dialogKicker">A new dimension awaits</p>
+          <h2 id="dialogTitle">Ready to run?</h2>
+          <p class="dialog-copy" id="dialogCopy">Jump over cacti. Rift hoops block the whole lane, so switch lanes to dodge them. Two-tone hazards are active in both phases. Watch for pterosaurs overhead and stay grounded beneath them. Collect Echo crystals for bonus points, but watch your energy.</p>
+          <div class="button-row">
+            <button class="action primary" id="primaryButton" type="button">Start running</button>
+            <button class="action" id="secondaryButton" type="button" hidden>Restart</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <footer class="bottom-bar">
+      <div class="control-hints" aria-label="Keyboard controls">
+        <span class="hint"><kbd>SPACE</kbd> Jump</span>
+        <span class="hint"><kbd>←</kbd><kbd>→</kbd> Switch lane</span>
+        <span class="hint"><kbd>A</kbd> Shift phase</span>
+        <span class="hint"><kbd>ESC</kbd> Pause</span>
+        <span class="hint"><kbd>◆</kbd> Echo crystals = bonus points</span>
+      </div>
+      <div class="controls" aria-label="Touch controls">
+        <button class="control" id="laneButton" type="button" aria-label="Switch lane">⇆ Lane</button>
+        <button class="control" id="phaseButton" type="button" aria-label="Shift phase">◉ Phase</button>
+        <button class="control" id="jumpButton" type="button" aria-label="Jump">↑ Jump</button>
+      </div>
+    </footer>
+  </main>
+
+  <script>
+    (() => {
+      "use strict";
+
+      const canvas = document.getElementById("gameCanvas");
+      const ctx = canvas.getContext("2d");
+      const overlay = document.getElementById("overlay");
+      const scoreLabel = document.getElementById("score");
+      const crystalsLabel = document.getElementById("crystals");
+      const bestLabel = document.getElementById("best");
+      const energyStat = document.getElementById("energyStat");
+      const energyFill = document.getElementById("energyFill");
+      const energyText = document.getElementById("energyText");
+      const energyMeter = document.getElementById("energyMeter");
+      const phaseChip = document.getElementById("phaseChip");
+      const phaseText = document.getElementById("phaseText");
+      const dialogKicker = document.getElementById("dialogKicker");
+      const dialogTitle = document.getElementById("dialogTitle");
+      const dialogCopy = document.getElementById("dialogCopy");
+      const primaryButton = document.getElementById("primaryButton");
+      const secondaryButton = document.getElementById("secondaryButton");
+
+      const game = {
+        state: "title",
+        width: 0,
+        height: 0,
+        dpr: 1,
+        score: 0,
+        best: loadBest(),
+        crystals: 0,
+        energy: 100,
+        phaseCooldown: 0,
+        speed: 350,
+        elapsed: 0,
+        spawnIn: 1.35,
+        obstacleLane: 0,
+        crystalIn: 3.2,
+        obstacles: [],
+        crystalsOnTrack: [],
+        pterosaurs: [],
+        pterosaurIn: 2.5,
+        pterosaurLane: 1,
+        lane: 1,
+        phase: 0,
+        jump: 0,
+        jumpVelocity: 0,
+        runTime: 0,
+        worldTime: 0,
+        reason: ""
+      };
+
+      function loadBest() {
+        try {
+          return Number(localStorage.getItem("fourDDinoBest")) || 0;
+        } catch {
+          return 0;
+        }
+      }
+
+      function saveBest(value) {
+        try {
+          localStorage.setItem("fourDDinoBest", String(value));
+        } catch {
+          // The game remains playable when browser storage is disabled.
+        }
+      }
+
+      function resize() {
+        const bounds = canvas.getBoundingClientRect();
+        game.width = Math.max(1, bounds.width);
+        game.height = Math.max(1, bounds.height);
+        game.dpr = Math.min(window.devicePixelRatio || 1, 2);
+        canvas.width = Math.round(game.width * game.dpr);
+        canvas.height = Math.round(game.height * game.dpr);
+        ctx.setTransform(game.dpr, 0, 0, game.dpr, 0, 0);
+      }
+
+      function laneGround(lane) {
+        return game.height * (lane === 0 ? 0.665 : 0.855);
+      }
+
+      function laneScale(lane) {
+        return lane === 0 ? 0.76 : 1;
+      }
+
+      function playerX() {
+        return Math.max(75, Math.min(150, game.width * 0.16));
+      }
+
+      function dinoBounds(lane) {
+        const scale = laneScale(lane);
+        const ground = laneGround(lane);
+        const bob = game.state === "playing" && game.jump === 0
+          ? Math.sin(game.runTime * 17) * 2.4 * scale
+          : 0;
+        const top = ground - 57 * scale - game.jump + bob;
+        const x = playerX();
+        return {
+          left: x + 2 * scale,
+          right: x + 65 * scale,
+          top: top + 3 * scale,
+          bottom: top + 54 * scale
+        };
+      }
+
+      function setOverlay(kicker, title, copy, primaryText, secondaryText, primaryAction) {
+        dialogKicker.textContent = kicker;
+        dialogTitle.textContent = title;
+        dialogCopy.textContent = copy;
+        primaryButton.textContent = primaryText;
+        primaryButton.onclick = primaryAction;
+        secondaryButton.hidden = !secondaryText;
+        if (secondaryText) {
+          secondaryButton.textContent = secondaryText;
+          secondaryButton.onclick = startGame;
+        }
+        overlay.hidden = false;
+        primaryButton.focus({ preventScroll: true });
+      }
+
+      function hideOverlay() {
+        overlay.hidden = true;
+      }
+
+      function startGame() {
+        game.state = "playing";
+        game.score = 0;
+        game.crystals = 0;
+        game.energy = 100;
+        game.phaseCooldown = 0;
+        game.speed = 350;
+        game.elapsed = 0;
+        game.spawnIn = 1.25;
+        game.obstacleLane = 0;
+        game.crystalIn = 2.8;
+        game.obstacles = [];
+        game.crystalsOnTrack = [];
+        game.pterosaurs = [];
+        game.pterosaurIn = 2.5;
+        game.lane = 1;
+        game.pterosaurLane = game.lane;
+        game.phase = 0;
+        game.jump = 0;
+        game.jumpVelocity = 0;
+        game.runTime = 0;
+        game.reason = "";
+        updateHud();
+        hideOverlay();
+      }
+
+      function pauseGame() {
+        if (game.state === "playing") {
+          game.state = "paused";
+          setOverlay("Take a breath", "Run paused", "Your dino is safe. Pick up where you left off when you're ready.", "Resume", "Restart", resumeGame);
+        } else if (game.state === "paused") {
+          resumeGame();
+        }
+      }
+
+      function resumeGame() {
+        game.state = "playing";
+        hideOverlay();
+      }
+
+      function endGame(reason) {
+        game.state = "over";
+        game.reason = reason;
+        const finalScore = Math.floor(game.score);
+        if (finalScore > game.best) {
+          game.best = finalScore;
+          saveBest(finalScore);
+        }
+        updateHud();
+        setOverlay("Run complete", "Dino down!", `${reason} You scored ${finalScore}. Ready for another run?`, "Run again", "Back to title", startGame);
+        secondaryButton.onclick = showTitle;
+      }
+
+      function showTitle() {
+        game.state = "title";
+        game.obstacles = [];
+        game.crystalsOnTrack = [];
+        game.pterosaurs = [];
+        game.score = 0;
+        game.crystals = 0;
+        game.energy = 100;
+        game.phase = 0;
+        updateHud();
+        setOverlay("A new dimension awaits", "Ready to run?", "Jump over cacti. Rift hoops block the whole lane, so switch lanes to dodge them. Two-tone hazards are active in both phases. Watch for pterosaurs overhead and stay grounded beneath them. Collect Echo crystals for bonus points, but watch your energy.", "Start running", "", startGame);
+      }
+
+      function updateHud() {
+        scoreLabel.textContent = String(Math.floor(game.score)).padStart(5, "0");
+        crystalsLabel.textContent = String(game.crystals);
+        bestLabel.textContent = String(game.best).padStart(5, "0");
+        const energy = Math.round(game.energy);
+        energyFill.style.width = `${energy}%`;
+        energyText.textContent = `${energy}%`;
+        energyMeter.setAttribute("aria-valuenow", String(energy));
+        energyStat.classList.toggle("low", energy <= 25);
+        const phaseName = game.phase === 0 ? "Present" : "Echo";
+        phaseText.textContent = phaseName;
+        phaseChip.classList.toggle("echo", game.phase === 1);
+      }
+
+      function jump() {
+        if (game.state === "title" || game.state === "over") {
+          startGame();
+          return;
+        }
+        if (game.state !== "playing" || game.jump > 0) return;
+        game.jumpVelocity = 650;
+      }
+
+      function switchLane() {
+        if (game.state !== "playing") return;
+        game.lane = game.lane === 0 ? 1 : 0;
+        updateHud();
+      }
+
+      function switchPhase() {
+        if (game.state !== "playing" || game.phaseCooldown > 0) return;
+        if (game.phase === 0 && game.energy < 18) return;
+        game.phase = game.phase === 0 ? 1 : 0;
+        game.phaseCooldown = 0.35;
+        updateHud();
+      }
+
+      function handleKey(event) {
+        const key = event.key.toLowerCase();
+        if ([" ", "arrowup", "arrowdown", "arrowleft", "arrowright"].includes(key)) {
+          event.preventDefault();
+        }
+        if (event.repeat) return;
+
+        if (key === "enter") {
+          if (game.state === "title" || game.state === "over") startGame();
+          else if (game.state === "paused") resumeGame();
+          return;
+        }
+        if (key === "escape") {
+          if (game.state === "playing" || game.state === "paused") pauseGame();
+          return;
+        }
+        if (key === " " || key === "arrowup") jump();
+        else if (key === "arrowleft" || key === "arrowright") switchLane();
+        else if (key === "a") switchPhase();
+      }
+
+      function spawnObstacle() {
+        const type = Math.random() < 0.72 ? "cactus" : "rift";
+        game.obstacles.push({
+          x: game.width + 45,
+          lane: game.obstacleLane,
+          phase: Math.random() < 0.18 ? 2 : (Math.random() < 0.5 ? 0 : 1),
+          type,
+          width: type === "cactus" ? 27 : 43,
+          height: type === "cactus" ? 43 : 67,
+          passed: false
+        });
+        game.obstacleLane = game.obstacleLane === 0 ? 1 : 0;
+        const interval = Math.max(0.82, 1.45 - game.score / 1800);
+        game.spawnIn = interval * (0.82 + Math.random() * 0.42);
+      }
+
+      function spawnCrystal() {
+        const lane = Math.random() < 0.5 ? 0 : 1;
+        const scale = laneScale(lane);
+        game.crystalsOnTrack.push({
+          x: game.width + 45,
+          lane,
+          y: laneGround(lane) - (48 + Math.random() * 35) * scale,
+          radius: 11 * scale,
+          collected: false
+        });
+        game.crystalIn = 3.5 + Math.random() * 2.5;
+      }
+
+      function spawnPterosaur() {
+        game.pterosaurs.push({
+          x: game.width + 80,
+          lane: game.pterosaurLane,
+          width: 76
+        });
+        game.pterosaurLane = game.pterosaurLane === 0 ? 1 : 0;
+        game.pterosaurIn = 5.5 + Math.random() * 2;
+      }
+
+      function phaseMatches(obstacle) {
+        return obstacle.phase === 2 || obstacle.phase === game.phase;
+      }
+
+      function update(dt) {
+        game.worldTime += dt;
+        if (game.state !== "playing") return;
+
+        game.elapsed += dt;
+        game.runTime += dt;
+        game.score += dt * 12;
+        game.speed = Math.min(650, 350 + game.score * 1.45);
+        game.phaseCooldown = Math.max(0, game.phaseCooldown - dt);
+        if (game.phase === 1) {
+          game.energy = Math.max(0, game.energy - dt * 22);
+          if (game.energy === 0) {
+            game.phase = 0;
+            game.phaseCooldown = 1.1;
+          }
+        } else {
+          game.energy = Math.min(100, game.energy + dt * 15);
+        }
+        game.spawnIn -= dt;
+        if (game.spawnIn <= 0) spawnObstacle();
+        game.crystalIn -= dt;
+        if (game.crystalIn <= 0) spawnCrystal();
+        game.pterosaurIn -= dt;
+        if (game.pterosaurIn <= 0) spawnPterosaur();
+
+        if (game.jumpVelocity !== 0 || game.jump > 0) {
+          game.jump += game.jumpVelocity * dt;
+          game.jumpVelocity -= 1750 * dt;
+          if (game.jump <= 0) {
+            game.jump = 0;
+            game.jumpVelocity = 0;
+          }
+        }
+
+        const scale = laneScale(game.lane);
+        const dinoBox = dinoBounds(game.lane);
+
+        for (const obstacle of game.obstacles) {
+          obstacle.x -= game.speed * dt;
+          if (obstacle.passed || obstacle.lane !== game.lane || !phaseMatches(obstacle)) continue;
+
+          const obstacleScale = laneScale(obstacle.lane);
+          const obstacleBox = {
+            left: obstacle.x + 2 * obstacleScale,
+            right: obstacle.x + (obstacle.width - 2) * obstacleScale,
+            top: laneGround(obstacle.lane) - obstacle.height * obstacleScale + 2 * obstacleScale,
+            bottom: laneGround(obstacle.lane) - 2 * obstacleScale
+          };
+          const overlapsX = obstacleBox.left < dinoBox.right && obstacleBox.right > dinoBox.left;
+          const overlapsY = obstacleBox.top < dinoBox.bottom && obstacleBox.bottom > dinoBox.top;
+          const collision = obstacle.type === "rift" ? overlapsX : overlapsX && overlapsY;
+          if (collision) {
+            endGame(obstacle.type === "rift"
+              ? "A phase rift blocked your path."
+              : "A cactus caught up with you.");
+            return;
+          }
+        }
+
+        for (const pterosaur of game.pterosaurs) {
+          pterosaur.x -= game.speed * dt;
+          if (pterosaur.lane !== game.lane) continue;
+
+          const pterosaurBox = getPterosaurBounds(pterosaur);
+          const overlapsX = pterosaurBox.left < dinoBox.right && pterosaurBox.right > dinoBox.left;
+          const overlapsY = pterosaurBox.top < dinoBox.bottom && pterosaurBox.bottom > dinoBox.top;
+          if (overlapsX && overlapsY) {
+            endGame("A pterosaur caught you in midair.");
+            return;
+          }
+        }
+
+        for (const crystal of game.crystalsOnTrack) {
+          crystal.x -= game.speed * dt;
+          if (crystal.collected || game.phase !== 1 || crystal.lane !== game.lane) continue;
+          const dinoTop = laneGround(game.lane) - 57 * scale - game.jump;
+          const dinoBottom = laneGround(game.lane) - game.jump;
+          const dinoCenterX = (dinoBox.left + dinoBox.right) / 2;
+          const dinoCenterY = (dinoTop + dinoBottom) / 2;
+          const closeX = Math.abs(crystal.x - dinoCenterX) < 27 * scale;
+          const closeY = Math.abs(crystal.y - dinoCenterY) < 35 * scale;
+          if (closeX && closeY) {
+            crystal.collected = true;
+            game.crystals += 1;
+            game.score += 100;
+            game.energy = Math.min(100, game.energy + 8);
+          }
+        }
+
+        game.obstacles = game.obstacles.filter(item => item.x + item.width > -20);
+        game.crystalsOnTrack = game.crystalsOnTrack.filter(item => !item.collected && item.x + item.radius > -20);
+        game.pterosaurs = game.pterosaurs.filter(item => item.x + item.width > -20);
+        updateHud();
+      }
+
+      function roundedRect(x, y, width, height, radius, color) {
+        ctx.fillStyle = color;
+        ctx.beginPath();
+        ctx.roundRect(x, y, width, height, radius);
+        ctx.fill();
+      }
+
+      function drawCloud(x, y, size, alpha) {
+        ctx.save();
+        ctx.globalAlpha = alpha;
+        ctx.fillStyle = "#fff2d6";
+        ctx.beginPath();
+        ctx.ellipse(x, y, size * 0.58, size * 0.2, 0, 0, Math.PI * 2);
+        ctx.ellipse(x - size * 0.25, y - size * 0.08, size * 0.25, size * 0.2, 0, 0, Math.PI * 2);
+        ctx.ellipse(x + size * 0.04, y - size * 0.17, size * 0.29, size * 0.27, 0, 0, Math.PI * 2);
+        ctx.ellipse(x + size * 0.31, y - size * 0.06, size * 0.23, size * 0.18, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+
+      function drawBackground() {
+        const w = game.width;
+        const h = game.height;
+        const sky = ctx.createLinearGradient(0, 0, 0, h);
+        sky.addColorStop(0, game.phase === 0 ? "#f8a35f" : "#b47bd4");
+        sky.addColorStop(0.53, game.phase === 0 ? "#ffbd72" : "#8b83d0");
+        sky.addColorStop(1, game.phase === 0 ? "#ffe0a0" : "#c8a9e3");
+        ctx.fillStyle = sky;
+        ctx.fillRect(0, 0, w, h);
+
+        const sunX = w * 0.78;
+        const sunY = h * 0.2;
+        const sunRadius = Math.min(w, h) * 0.075;
+        const glow = ctx.createRadialGradient(sunX, sunY, 2, sunX, sunY, sunRadius * 2.3);
+        glow.addColorStop(0, game.phase === 0 ? "#fff3bd9c" : "#d9d4ff9c");
+        glow.addColorStop(1, "#ffffff00");
+        ctx.fillStyle = glow;
+        ctx.beginPath();
+        ctx.arc(sunX, sunY, sunRadius * 2.3, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = game.phase === 0 ? "#fff1bd" : "#e4dcff";
+        ctx.beginPath();
+        ctx.arc(sunX, sunY, sunRadius, 0, Math.PI * 2);
+        ctx.fill();
+
+        const cloudTravel = (game.worldTime * 12) % (w + 180);
+        drawCloud(w * 0.16 - cloudTravel * 0.42, h * 0.22, 72, 0.48);
+        drawCloud(w * 0.55 - cloudTravel * 0.24 + 130, h * 0.34, 54, 0.34);
+        drawCloud(w * 0.98 - cloudTravel * 0.32 + 80, h * 0.15, 64, 0.38);
+
+        ctx.fillStyle = game.phase === 0 ? "#d98461" : "#716fae";
+        ctx.beginPath();
+        ctx.moveTo(0, h * 0.52);
+        for (let x = 0; x <= w + 80; x += 80) {
+          const y = h * (0.49 + Math.sin(x * 0.012 + game.worldTime * 0.14) * 0.04);
+          ctx.lineTo(x, y);
+          ctx.lineTo(x + 40, y - h * 0.025);
+        }
+        ctx.lineTo(w, h * 0.7);
+        ctx.lineTo(0, h * 0.7);
+        ctx.closePath();
+        ctx.fill();
+
+        ctx.fillStyle = game.phase === 0 ? "#f2a66d" : "#8981c4";
+        ctx.fillRect(0, h * 0.57, w, h * 0.43);
+      }
+
+      function drawLane(lane) {
+        const ground = laneGround(lane);
+        const scale = laneScale(lane);
+        const isNear = lane === 1;
+        const alpha = game.lane === lane ? 1 : 0.62;
+
+        ctx.save();
+        ctx.globalAlpha = alpha;
+        ctx.fillStyle = game.phase === 0 ? (isNear ? "#d9804f" : "#d98a5d") : (isNear ? "#7771aa" : "#817bb7");
+        ctx.fillRect(0, ground, game.width, game.height - ground);
+        ctx.strokeStyle = game.phase === 0 ? "#773f3d" : "#403d72";
+        ctx.lineWidth = isNear ? 3 : 2;
+        ctx.beginPath();
+        ctx.moveTo(0, ground);
+        ctx.lineTo(game.width, ground);
+        ctx.stroke();
+
+        ctx.strokeStyle = game.phase === 0 ? "#ffcc8a66" : "#d9d1ff66";
+        ctx.lineWidth = 2 * scale;
+        const stripeOffset = (game.worldTime * game.speed * 0.7) % 70;
+        for (let x = -70 + stripeOffset; x < game.width; x += 70) {
+          ctx.beginPath();
+          ctx.moveTo(x, ground + 15 * scale);
+          ctx.lineTo(x + 22 * scale, ground + 15 * scale);
+          ctx.stroke();
+        }
+
+        ctx.font = `700 ${10 * scale}px "Segoe UI", sans-serif`;
+        ctx.fillStyle = game.phase === 0 ? "#6d433caa" : "#403e79aa";
+        ctx.fillText(lane === 0 ? "FAR LANE" : "NEAR LANE", 14, ground - 8);
+        ctx.restore();
+      }
+
+      function drawCactus(obstacle) {
+        const scale = laneScale(obstacle.lane);
+        const x = obstacle.x;
+        const ground = laneGround(obstacle.lane);
+        const h = obstacle.height * scale;
+        const width = obstacle.width * scale;
+        const y = ground - h;
+
+        ctx.save();
+        ctx.globalAlpha = phaseMatches(obstacle) ? 1 : 0.2;
+        let cactusColor;
+        if (obstacle.phase === 2) {
+          cactusColor = ctx.createLinearGradient(x, y, x + width, y);
+          cactusColor.addColorStop(0, "#28785c");
+          cactusColor.addColorStop(0.48, "#28785c");
+          cactusColor.addColorStop(0.52, "#4b5ac1");
+          cactusColor.addColorStop(1, "#4b5ac1");
+        } else {
+          cactusColor = obstacle.phase === 0 ? "#28785c" : "#4b5ac1";
+        }
+        roundedRect(x + width * 0.31, y, width * 0.4, h, 5 * scale, cactusColor);
+        roundedRect(x, y + h * 0.36, width * 0.34, h * 0.15, 4 * scale, cactusColor);
+        roundedRect(x, y + h * 0.2, width * 0.13, h * 0.31, 4 * scale, cactusColor);
+        roundedRect(x + width * 0.68, y + h * 0.52, width * 0.32, h * 0.15, 4 * scale, cactusColor);
+        roundedRect(x + width * 0.86, y + h * 0.36, width * 0.13, h * 0.31, 4 * scale, cactusColor);
+        ctx.restore();
+      }
+
+      function drawRift(obstacle) {
+        const scale = laneScale(obstacle.lane);
+        const x = obstacle.x;
+        const ground = laneGround(obstacle.lane);
+        const h = obstacle.height * scale;
+        const width = obstacle.width * scale;
+        const y = ground - h;
+
+        ctx.save();
+        ctx.globalAlpha = phaseMatches(obstacle) ? 1 : 0.16;
+        ctx.shadowBlur = 18 * scale;
+        let riftColor;
+        if (obstacle.phase === 2) {
+          riftColor = ctx.createLinearGradient(x, y, x + width, y);
+          riftColor.addColorStop(0, "#e848a8");
+          riftColor.addColorStop(0.48, "#e848a8");
+          riftColor.addColorStop(0.52, "#50f1e3");
+          riftColor.addColorStop(1, "#50f1e3");
+          ctx.shadowColor = "#fff08a";
+        } else {
+          riftColor = obstacle.phase === 0 ? "#a63180" : "#188a9d";
+          ctx.shadowColor = obstacle.phase === 0 ? "#e848a8" : "#50f1e3";
+        }
+        ctx.strokeStyle = riftColor;
+        ctx.lineWidth = 7 * scale;
+        ctx.beginPath();
+        ctx.roundRect(x + 4 * scale, y, width - 8 * scale, h, 15 * scale);
+        ctx.stroke();
+        ctx.shadowBlur = 0;
+        ctx.strokeStyle = "#fff3";
+        ctx.lineWidth = 2 * scale;
+        ctx.beginPath();
+        ctx.moveTo(x + width / 2, y + 9 * scale);
+        ctx.bezierCurveTo(x + width * 0.35, y + h * 0.4, x + width * 0.68, y + h * 0.58, x + width / 2, ground - 8 * scale);
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      function getPterosaurBounds(pterosaur) {
+        const scale = laneScale(pterosaur.lane);
+        const ground = laneGround(pterosaur.lane);
+        const bob = Math.sin(game.worldTime * 10 + pterosaur.x * 0.025) * 4 * scale;
+        const topOffset = pterosaur.lane === 0 ? 145 : 160;
+        const bottomOffset = pterosaur.lane === 0 ? 82 : 116;
+        return {
+          left: pterosaur.x + 7 * scale,
+          right: pterosaur.x + (pterosaur.width - 7) * scale,
+          top: ground - topOffset * scale + bob,
+          bottom: ground - bottomOffset * scale + bob
+        };
+      }
+
+      function drawPterosaur(pterosaur) {
+        const scale = laneScale(pterosaur.lane);
+        const ground = laneGround(pterosaur.lane);
+        const bob = Math.sin(game.worldTime * 10 + pterosaur.x * 0.025) * 4 * scale;
+        const flap = Math.sin(game.worldTime * 15 + pterosaur.x * 0.03) * 7 * scale;
+        const x = pterosaur.x;
+        const y = ground - 165 * scale + bob;
+        const body = game.phase === 0 ? "#71434c" : "#46447e";
+
+        ctx.save();
+        ctx.translate(x, y);
+        ctx.scale(scale, scale);
+        ctx.fillStyle = body;
+
+        ctx.beginPath();
+        ctx.moveTo(36, 22);
+        ctx.lineTo(3, 5 + flap);
+        ctx.lineTo(16, 26 + flap * 0.25);
+        ctx.lineTo(8, 39 + flap * 0.4);
+        ctx.lineTo(42, 29);
+        ctx.closePath();
+        ctx.fill();
+
+        ctx.beginPath();
+        ctx.moveTo(40, 22);
+        ctx.lineTo(74, 5 - flap);
+        ctx.lineTo(61, 26 - flap * 0.25);
+        ctx.lineTo(69, 39 - flap * 0.4);
+        ctx.lineTo(35, 29);
+        ctx.closePath();
+        ctx.fill();
+
+        ctx.beginPath();
+        ctx.ellipse(39, 24, 19, 7, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.beginPath();
+        ctx.moveTo(23, 21);
+        ctx.lineTo(3, 18);
+        ctx.lineTo(23, 27);
+        ctx.closePath();
+        ctx.fill();
+
+        ctx.beginPath();
+        ctx.moveTo(21, 20);
+        ctx.lineTo(27, 11);
+        ctx.lineTo(34, 20);
+        ctx.closePath();
+        ctx.fill();
+        ctx.fillStyle = "#fff4d9";
+        ctx.beginPath();
+        ctx.arc(24, 21, 1.8, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+
+      function drawCrystal(crystal) {
+        ctx.save();
+        ctx.globalAlpha = game.phase === 1 ? 1 : 0.32;
+        ctx.translate(crystal.x, crystal.y);
+        ctx.rotate(Math.sin(game.worldTime * 2.8 + crystal.x * 0.02) * 0.14);
+        ctx.shadowBlur = game.phase === 1 ? 18 : 8;
+        ctx.shadowColor = "#6effe6";
+        ctx.fillStyle = "#a8fff0";
+        ctx.strokeStyle = "#edffdd";
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(0, -crystal.radius);
+        ctx.lineTo(crystal.radius * 0.72, -crystal.radius * 0.24);
+        ctx.lineTo(crystal.radius * 0.5, crystal.radius * 0.78);
+        ctx.lineTo(0, crystal.radius);
+        ctx.lineTo(-crystal.radius * 0.5, crystal.radius * 0.78);
+        ctx.lineTo(-crystal.radius * 0.72, -crystal.radius * 0.24);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+        ctx.shadowBlur = 0;
+        ctx.strokeStyle = "#ffffffb8";
+        ctx.beginPath();
+        ctx.moveTo(0, -crystal.radius * 0.72);
+        ctx.lineTo(0, crystal.radius * 0.68);
+        ctx.moveTo(-crystal.radius * 0.48, -crystal.radius * 0.2);
+        ctx.lineTo(crystal.radius * 0.46, -crystal.radius * 0.2);
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      function drawDino(lane) {
+        if (lane !== game.lane) return;
+        const scale = laneScale(lane);
+        const x = playerX();
+        const ground = laneGround(lane);
+        const jumping = lane === game.lane ? game.jump : 0;
+        const bob = game.state === "playing" && jumping === 0 ? Math.sin(game.runTime * 17) * 2.4 * scale : 0;
+        const y = ground - 57 * scale - jumping + bob;
+        const running = Math.floor(game.worldTime * 13) % 2 === 0;
+        const body = game.phase === 0 ? "#356b50" : "#393c91";
+        const belly = game.phase === 0 ? "#d6a86e" : "#b3a5ed";
+
+        ctx.save();
+        ctx.fillStyle = "#563b4055";
+        ctx.beginPath();
+        ctx.ellipse(x + 31 * scale, ground + 3, 34 * scale, 6 * scale, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = body;
+        ctx.beginPath();
+        ctx.moveTo(x + 7 * scale, y + 34 * scale);
+        ctx.lineTo(x - 5 * scale, y + 27 * scale);
+        ctx.lineTo(x + 8 * scale, y + 24 * scale);
+        ctx.lineTo(x + 19 * scale, y + 28 * scale);
+        ctx.lineTo(x + 43 * scale, y + 25 * scale);
+        ctx.lineTo(x + 47 * scale, y + 43 * scale);
+        ctx.lineTo(x + 36 * scale, y + 52 * scale);
+        ctx.lineTo(x + 10 * scale, y + 50 * scale);
+        ctx.closePath();
+        ctx.fill();
+
+        ctx.fillStyle = body;
+        ctx.beginPath();
+        ctx.moveTo(x + 29 * scale, y + 29 * scale);
+        ctx.lineTo(x + 31 * scale, y + 12 * scale);
+        ctx.lineTo(x + 40 * scale, y + 2 * scale);
+        ctx.lineTo(x + 60 * scale, y + 3 * scale);
+        ctx.lineTo(x + 68 * scale, y + 12 * scale);
+        ctx.lineTo(x + 64 * scale, y + 29 * scale);
+        ctx.lineTo(x + 48 * scale, y + 34 * scale);
+        ctx.closePath();
+        ctx.fill();
+
+        ctx.fillStyle = belly;
+        ctx.beginPath();
+        ctx.ellipse(x + 33 * scale, y + 40 * scale, 12 * scale, 8 * scale, -0.15, 0, Math.PI * 2);
+        ctx.fill();
+        roundedRect(x + 48 * scale, y + 17 * scale, 16 * scale, 5 * scale, 2 * scale, belly);
+
+        ctx.fillStyle = "#fff4d9";
+        ctx.beginPath();
+        ctx.arc(x + 53 * scale, y + 10 * scale, 4 * scale, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = "#292534";
+        ctx.beginPath();
+        ctx.arc(x + 54 * scale, y + 10 * scale, 1.8 * scale, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = body;
+        const legShift = running ? 5 : -1;
+        roundedRect(x + 13 * scale, y + 44 * scale, 9 * scale, (running ? 10 : 14) * scale, 3 * scale, ctx.fillStyle);
+        roundedRect(x + (running ? 32 : 29) * scale, y + 43 * scale, 9 * scale, (running ? 14 : 10) * scale, 3 * scale, ctx.fillStyle);
+        ctx.fillStyle = belly;
+        ctx.fillRect(x + (running ? 10 : 11) * scale, y + (54 + legShift) * scale, 12 * scale, 3 * scale);
+        ctx.fillRect(x + (running ? 29 : 31) * scale, y + (54 - legShift) * scale, 12 * scale, 3 * scale);
+
+        for (let i = 0; i < 3; i++) {
+          ctx.fillStyle = game.phase === 0 ? "#ffdf8d" : "#8affed";
+          ctx.beginPath();
+          ctx.moveTo(x + (34 + i * 8) * scale, y + 7 * scale);
+          ctx.lineTo(x + (38 + i * 8) * scale, y - 1 * scale);
+          ctx.lineTo(x + (42 + i * 8) * scale, y + 8 * scale);
+          ctx.closePath();
+          ctx.fill();
+        }
+        ctx.restore();
+      }
+
+      function draw() {
+        const w = game.width;
+        const h = game.height;
+        if (!w || !h) return;
+        ctx.clearRect(0, 0, w, h);
+        drawBackground();
+        drawLane(0);
+        drawLane(1);
+        for (const pterosaur of game.pterosaurs) {
+          drawPterosaur(pterosaur);
+        }
+
+        for (const obstacle of game.obstacles) {
+          if (obstacle.lane === 0) {
+            if (obstacle.type === "cactus") drawCactus(obstacle);
+            else drawRift(obstacle);
+          }
+        }
+        if (game.lane === 0) drawDino(0);
+        for (const obstacle of game.obstacles) {
+          if (obstacle.lane === 1) {
+            if (obstacle.type === "cactus") drawCactus(obstacle);
+            else drawRift(obstacle);
+          }
+        }
+        if (game.lane === 1) drawDino(1);
+        for (const crystal of game.crystalsOnTrack) {
+          if (crystal.lane === 0) drawCrystal(crystal);
+        }
+        for (const crystal of game.crystalsOnTrack) {
+          if (crystal.lane === 1) drawCrystal(crystal);
+        }
+
+        if (game.phase === 1) {
+          ctx.fillStyle = "#63d9dd12";
+          ctx.fillRect(0, 0, w, h);
+        }
+      }
+
+      function frame(now) {
+        if (!frame.last) frame.last = now;
+        const dt = Math.min((now - frame.last) / 1000, 0.04);
+        frame.last = now;
+        update(dt);
+        draw();
+        requestAnimationFrame(frame);
+      }
+
+      document.getElementById("laneButton").addEventListener("click", switchLane);
+      document.getElementById("phaseButton").addEventListener("click", switchPhase);
+      document.getElementById("jumpButton").addEventListener("click", jump);
+      window.addEventListener("keydown", handleKey, { passive: false });
+      window.addEventListener("resize", resize);
+      if ("ResizeObserver" in window) {
+        new ResizeObserver(resize).observe(canvas);
+      }
+
+      resize();
+      updateHud();
+      showTitle();
+      requestAnimationFrame(frame);
+    })();
+  </script>
+</body>
+</html>
